@@ -1,0 +1,60 @@
+look around
+what am i carrying
+take the lantern
+inventory
+go west
+go north
+look around
+take old_journal
+use old_journal
+drop old_journal
+go north
+go west
+go south
+go east
+look around
+take silver_brooch
+take healing_herb
+inventory
+go north
+look around
+take iron_key
+take oil_flask
+inventory
+use oil_flask
+go south
+go west
+go north
+go east
+look around
+talk to mara
+buy brass_key
+sell silver_brooch
+sell oil_flask
+buy rope
+buy brass_key
+inventory
+go west
+go west
+look around
+take sunstone_amulet
+use healing_herb
+use lantern
+take sunstone_amulet
+inventory
+go east
+go north
+look around
+take ancient_tome
+drop rope
+take ancient_tome
+use ancient_tome
+go up
+look around
+inventory
+use lantern
+use ancient_tome
+look around
+use sunstone_amulet
+look around
+inventory

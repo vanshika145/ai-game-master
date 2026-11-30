@@ -86,13 +86,33 @@ def test_clarification_returns_no_state_change(tmp_path: Path):
     assert body["state"] == initial_state
 
 
+def test_valid_single_action_and_first_invalid_stops_later(tmp_path: Path):
+    client = _make_client(tmp_path)
+    client.post("/api/new", json={"session_id": "g_seq"})
+
+    # Valid single action
+    res1 = client.post("/api/turn", json={"session_id": "g_seq", "input": "take lantern"})
+    assert res1.status_code == 200
+    assert len(res1.json()["actions"]) == 1
+    assert res1.json()["actions"][0]["valid"] is True
+    assert "lantern" in res1.json()["state"]["inventory"]
+
+    # Multi-action where first is invalid -> second must NOT execute
+    res2 = client.post("/api/turn", json={"session_id": "g_seq", "input": "go west and go north"})
+    assert res2.status_code == 200
+    body2 = res2.json()
+    assert len(body2["actions"]) == 1
+    assert body2["actions"][0]["valid"] is False
+    assert body2["state"]["room"] == "courtyard"
+
+
 def test_ended_game_returns_200_and_unchanged_state(tmp_path: Path):
     db_path = tmp_path / "ended.db"
     app = create_app(world_path=WORLD_PATH, db_path=db_path)
     client = TestClient(app)
-    client.post("/api/new", json={"session_id": "g_won"})
 
-    # Force won state in DB
+    # Won game
+    client.post("/api/new", json={"session_id": "g_won"})
     state = app.state.db.load_session("g_won")
     state.status = "won"
     state.flags["amulet_placed"] = True
@@ -104,6 +124,19 @@ def test_ended_game_returns_200_and_unchanged_state(tmp_path: Path):
     assert body["actions"] == []
     assert body["state"]["status"] == "won"
     assert "already over" in body["narration"].lower()
+
+    # Lost game
+    client.post("/api/new", json={"session_id": "g_lost"})
+    lost_state = app.state.db.load_session("g_lost")
+    lost_state.status = "lost"
+    lost_state.health = 0
+    app.state.db.save_session("g_lost", lost_state)
+
+    res_lost = client.post("/api/turn", json={"session_id": "g_lost", "input": "look"})
+    assert res_lost.status_code == 200
+    assert res_lost.json()["actions"] == []
+    assert res_lost.json()["state"]["status"] == "lost"
+    assert "already over" in res_lost.json()["narration"].lower()
 
 
 def test_llm_unavailable_returns_503_without_mutating_state(tmp_path: Path, monkeypatch):

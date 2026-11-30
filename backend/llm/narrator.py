@@ -26,12 +26,17 @@ def narrate_turn(
     actions_summary = [act.model_dump() for act in executed]
     system_prompt = (
         "You are the narrator for a text adventure game. "
-        "Describe ONLY what happened according to the deterministic action results. "
-        "Do NOT invent state changes or contradict rejected actions. Keep it concise (2-4 sentences)."
+        "Base your narration STRICTLY on the deterministic executed action results and current state.\n"
+        "Never claim:\n"
+        "- an item was taken/dropped/used when valid=false\n"
+        "- a door opened or the player moved when valid=false\n"
+        "- a purchase or sale happened when valid=false\n"
+        "- health or coins changed unless confirmed by the action result\n"
+        "Keep narration concise (2-4 sentences) and game-like."
     )
     user_prompt = (
         f"Room: {room.get('name', state.room)} - {room.get('description', '')}\n"
-        f"Status: {state.status}, Health: {state.health}, Coins: {state.coins}\n"
+        f"Status: {state.status}, Health: {state.health}, Coins: {state.coins}, Inventory: {state.inventory}\n"
         f"Executed actions: {actions_summary}"
     )
 
@@ -41,5 +46,5 @@ def narrate_turn(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        temperature=0.5,
+        temperature=0.4,
     )

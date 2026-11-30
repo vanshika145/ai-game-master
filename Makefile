@@ -9,5 +9,4 @@ test:
 	$(PYTHON) -m pytest -v
 
 eval:
-	@echo "Evaluation harness placeholder - will be implemented in the evaluation milestone."
-	$(PYTHON) -c "import json, pathlib; print('eval_results.json exists:', pathlib.Path('eval_results.json').exists())"
+	$(PYTHON) -m eval.run_eval

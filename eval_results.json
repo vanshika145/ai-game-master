@@ -1,4 +1,31 @@
 {
-  "status": "placeholder",
-  "notes": "Evaluation harness will be implemented in a later milestone."
+  "mode": "mock",
+  "llm_model": "mock",
+  "sample_sessions_count": 6,
+  "sample_turns_count": 61,
+  "action_accuracy": 1.0,
+  "state_match": 1.0,
+  "rule_violations": 0,
+  "walkthrough_turns": 60,
+  "walkthrough_won": true,
+  "walkthrough_final_room": "observatory",
+  "walkthrough_final_health": 100,
+  "walkthrough_final_coins": 8,
+  "latency_p50_ms": 14.636,
+  "latency_p90_ms": 21.362,
+  "early_vs_late_latency_ms": {
+    "early_turns_count": 20,
+    "early_avg_ms": 10.766,
+    "early_p50_ms": 9.766,
+    "late_turns_count": 20,
+    "late_avg_ms": 17.224,
+    "late_p50_ms": 15.871
+  },
+  "unexpected_inputs_summary": {
+    "clarification_requested": 3,
+    "rejected_by_rule_engine": 2
+  },
+  "limitations": [
+    "Evaluated with MOCK_LLM=1 because a local Ollama server was not running at evaluation time. Metrics reflect deterministic mock parser/narrator + rule engine behavior, not live LLM inference."
+  ]
 }

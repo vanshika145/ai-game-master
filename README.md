@@ -4,55 +4,64 @@ A deterministic text-adventure game engine powered by FastAPI, SQLite, and an Op
 
 > **Core Principle:** AI suggests; deterministic code decides.
 
-## Architecture Overview
+## Parser / Narrator Architecture
 
 ```text
 Player input
-  → LLM / Mock Parser (structured actions + ambiguity detection)
-  → Pydantic Schema Validation
-  → Deterministic Rule Engine (sole authority over state & rules)
-  → SQLite Persistence
-  → Grounded Narration
+  → LLM / Mock Parser (structured ParseResult JSON + ambiguity detection)
+  → Pydantic Schema Validation (restricts action types & clears actions on clarification)
+  → Deterministic Rule Engine (sole authority over state, bounds, locks, inventory, win/loss)
+  → SQLite Persistence (saved only after turn succeeds)
+  → Grounded Narrator (narrates strictly from ExecutedAction results + GameState)
 ```
 
-## Project Structure
-
-- `world.yaml` — 8 rooms, 12 items, 2 locked doors, 1 shopkeeper (`mara`), starting state, and win condition.
-- `RULES.md` — Formal specification of all deterministic game rules.
-- `backend/` — FastAPI application, Pydantic schemas, deterministic rule engine, SQLite persistence, and OpenAI-compatible + mock LLM layer.
-- `tests/` — Deterministic pytest suite (no LLM server required).
-- `BRIEF.md` — Assessment brief summary and world design overview.
-- `DECISIONS.md` — Key architectural and engineering decisions.
+- **Parser (`backend/llm/parser.py`):** Translates natural-language input into `ParseResult` (`move`, `take`, `drop`, `use`, `talk`, `trade`, `look`, `inventory`). Strips `<think>...</think>` reasoning blocks and rejects malformed/unsupported JSON.
+- **Narrator (`backend/llm/narrator.py`):** Receives only the deterministic `ExecutedAction` outcomes (`valid`, `reason`) and current `GameState`—never raw model intent.
 
 ## Setup & Running (Windows / PowerShell)
 
-1. Create a virtual environment and install dependencies:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-2. Copy `.env.example` to `.env` (defaults to `MOCK_LLM=1` for offline development):
+1. Copy `.env.example` to `.env`:
    ```powershell
    Copy-Item .env.example .env
    ```
-3. Run the test suite:
+2. **Run with `MOCK_LLM=1` (default, no Ollama required):**
    ```powershell
-   pytest -v
+   python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
    ```
-4. Start the backend server:
+3. **Run with local Ollama:**
+   Ensure Ollama is running at `http://localhost:11434/v1` with `qwen3:4b` (or set `LLM_MODEL`), set `MOCK_LLM=0` in `.env`, and start Uvicorn:
    ```powershell
-   uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+   $env:MOCK_LLM="0"
+   python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
    ```
 
-### Makefile Equivalents (Git Bash / WSL)
+## Running Tests
 
-- `make run` — Starts the FastAPI backend with Uvicorn.
-- `make test` — Runs `pytest -v`.
-- `make eval` — Evaluation harness placeholder.
+```powershell
+python -m pytest -v
+```
+(In Git Bash / WSL with `make`: `make test`)
 
-## API Endpoints
+## Running Evaluation
 
-- `GET /api/health` → `{"ok": true}`
-- `POST /api/new` → `{"session_id": "g1"}` → initializes and persists a new game session.
-- `POST /api/turn` → `{"session_id": "g1", "input": "..."}` → parses, validates, executes, persists, and narrates a turn.
+```powershell
+python -m eval.run_eval
+```
+(In Git Bash / WSL with `make`: `make eval`)
+
+Results are written to `eval_results.json`.
+
+### Current Evaluation Findings (`MOCK_LLM=1`)
+
+- **Sample sessions (`eval/sample_sessions.jsonl`):** 6 sessions, 61 turns (including 5 custom unexpected-input cases)
+  - `action_accuracy`: `1.0`
+  - `state_match`: `1.0`
+  - `rule_violations`: `0`
+  - `unexpected_inputs_summary`: `clarification_requested: 3`, `rejected_by_rule_engine: 2`
+- **60-turn walkthrough (`eval/walkthrough.txt`):** `walkthrough_won: true` (`observatory`, health `100`, coins `8`)
+- **Latency (`MOCK_LLM=1`):** `p50 = 14.636 ms`, `p90 = 21.362 ms`, early 20-turn avg `10.766 ms` vs late 20-turn avg `17.224 ms`.
+
+## Current Limitations
+
+- **Live Ollama Evaluation Pending:** A local Ollama server was not running in this environment during Phase 2, so `eval_results.json` reflects `MOCK_LLM=1` deterministic mock behavior rather than live `qwen3:4b` inference.
+- **Frontend Not Yet Implemented:** Phase 3 will add the React + Vite + Tailwind CSS UI.

@@ -19,44 +19,56 @@ class Database:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS sessions (
-                    session_id TEXT PRIMARY KEY,
-                    state_json TEXT NOT NULL,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS sessions (
+                        session_id TEXT PRIMARY KEY,
+                        state_json TEXT NOT NULL,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """
                 )
-                """
-            )
-            conn.commit()
+        finally:
+            conn.close()
 
     def save_session(self, session_id: str, state: GameState) -> None:
         state_json = state.model_dump_json()
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO sessions (session_id, state_json, updated_at)
-                VALUES (?, ?, CURRENT_TIMESTAMP)
-                ON CONFLICT(session_id) DO UPDATE SET
-                    state_json = excluded.state_json,
-                    updated_at = CURRENT_TIMESTAMP
-                """,
-                (session_id, state_json),
-            )
-            conn.commit()
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute(
+                    """
+                    INSERT INTO sessions (session_id, state_json, updated_at)
+                    VALUES (?, ?, CURRENT_TIMESTAMP)
+                    ON CONFLICT(session_id) DO UPDATE SET
+                        state_json = excluded.state_json,
+                        updated_at = CURRENT_TIMESTAMP
+                    """,
+                    (session_id, state_json),
+                )
+        finally:
+            conn.close()
 
     def load_session(self, session_id: str) -> Optional[GameState]:
-        with self._connect() as conn:
+        conn = self._connect()
+        try:
             row = conn.execute(
                 "SELECT state_json FROM sessions WHERE session_id = ?",
                 (session_id,),
             ).fetchone()
+        finally:
+            conn.close()
         if row is None:
             return None
         return GameState.model_validate(json.loads(row["state_json"]))
 
     def delete_session(self, session_id: str) -> None:
-        with self._connect() as conn:
-            conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
-            conn.commit()
+        conn = self._connect()
+        try:
+            with conn:
+                conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+        finally:
+            conn.close()
