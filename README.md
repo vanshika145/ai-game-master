@@ -58,10 +58,30 @@ Results are written to `eval_results.json`.
   - `state_match`: `1.0`
   - `rule_violations`: `0`
   - `unexpected_inputs_summary`: `clarification_requested: 3`, `rejected_by_rule_engine: 2`
-- **60-turn walkthrough (`eval/walkthrough.txt`):** `walkthrough_won: true` (`observatory`, health `100`, coins `8`)
-- **Latency (`MOCK_LLM=1`):** `p50 = 14.636 ms`, `p90 = 21.362 ms`, early 20-turn avg `10.766 ms` vs late 20-turn avg `17.224 ms`.
+- **44-turn walkthrough (`eval/walkthrough.txt`):** `walkthrough_won: true` (`observatory`, health `80`, coins `18`)
+- **Latency (`MOCK_LLM=1`):** `p50 = 8.582 ms`, `p90 = 11.362 ms`, early 20-turn avg `6.576 ms` (`p50: 7.733 ms`) vs late 20-turn avg `6.823 ms` (`p50: 8.033 ms`).
+
+## Frontend (React + Vite + Tailwind CSS)
+
+The desktop-oriented UI lives in `frontend/` and communicates exclusively with the FastAPI backend via `frontend/src/api/client.js` (Vite proxies `/api` to `http://localhost:8000` in development).
+
+1. Install frontend dependencies:
+   ```powershell
+   npm install --prefix frontend
+   ```
+2. Start the backend (with `MOCK_LLM=1` or Ollama):
+   ```powershell
+   python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+3. Start the Vite dev server (in a second terminal):
+   ```powershell
+   npm run dev --prefix frontend
+   ```
+4. Build the production bundle:
+   ```powershell
+   npm run build --prefix frontend
+   ```
 
 ## Current Limitations
 
-- **Live Ollama Evaluation Pending:** A local Ollama server was not running in this environment during Phase 2, so `eval_results.json` reflects `MOCK_LLM=1` deterministic mock behavior rather than live `qwen3:4b` inference.
-- **Frontend Not Yet Implemented:** Phase 3 will add the React + Vite + Tailwind CSS UI.
+- **Live LLM Evaluation:** `qwen3:4b` is integrated through Ollama and the OpenAI-compatible API. The final submitted evaluation was deliberately run with `MOCK_LLM=1` because live Qwen inference—tested separately on the development machine—exceeded the configured request timeout. Therefore, the submitted metrics represent deterministic mock parser/narrator + rule-engine behavior rather than live LLM inference.

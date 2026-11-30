@@ -34,4 +34,4 @@
 
 ## 8. Evaluation Methodology (`eval/run_eval.py`)
 - `eval/sample_sessions.jsonl` replays 6 scripted sessions (61 turns total), including 5 custom unexpected-input cases, checking action accuracy, state match, and deterministic invariants (inventory <= 5, health in `[0, 100]`, coins in `[0, 999]`, 12-item conservation, and no state mutation on clarification).
-- `eval/walkthrough.txt` replays a 60-turn end-to-end winning session to verify `walkthrough_won` and measure `p50`, `p90`, and early-vs-late turn latency.
+- `eval/walkthrough.txt` replays a 44-turn end-to-end winning session to verify `walkthrough_won` and measure `p50`, `p90`, and early-vs-late turn latency.
