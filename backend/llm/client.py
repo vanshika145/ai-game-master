@@ -1,0 +1,57 @@
+import re
+from typing import Any
+import httpx
+
+from backend.config import settings
+
+
+class LLMUnavailableError(Exception):
+    """Raised when the local LLM server is unreachable, times out, or errors."""
+
+
+def strip_thinking_tags(text: str) -> str:
+    """Remove Qwen-style <think>...</think> reasoning blocks from model output."""
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    return cleaned.strip()
+
+
+class OpenAICompatibleClient:
+    """Minimal OpenAI-compatible chat completions client for local LLMs (e.g., Ollama)."""
+
+    def __init__(
+        self,
+        base_url: str | None = None,
+        model: str | None = None,
+        api_key: str | None = None,
+        timeout: float | None = None,
+    ) -> None:
+        self.base_url = (base_url or settings.llm_base_url).rstrip("/")
+        self.model = model or settings.llm_model
+        self.api_key = api_key or settings.llm_api_key
+        self.timeout = timeout if timeout is not None else settings.llm_timeout_seconds
+
+    def chat(self, messages: list[dict[str, str]], temperature: float = 0.1) -> str:
+        url = f"{self.base_url}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": temperature,
+        }
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.post(url, json=payload, headers=headers)
+                response.raise_for_status()
+                data = response.json()
+        except (httpx.RequestError, httpx.HTTPStatusError, ValueError) as exc:
+            raise LLMUnavailableError(f"LLM request failed: {exc}") from exc
+
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMUnavailableError(f"Malformed LLM response: {exc}") from exc
+
+        return strip_thinking_tags(content)
