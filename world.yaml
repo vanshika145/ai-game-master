@@ -1,0 +1,250 @@
+title: "The Sunstone of Virelia Manor"
+version: 1
+
+starting_state:
+  room: courtyard
+  inventory: []
+  health: 80
+  coins: 10
+  flags:
+    library_unlocked: false
+    cellar_unlocked: false
+    lantern_lit: false
+    amulet_placed: false
+    talked_to_mara: false
+  status: playing
+
+rules:
+  max_inventory: 5
+  min_health: 0
+  max_health: 100
+  min_coins: 0
+  max_coins: 999
+  dark_cellar_damage: 30
+  win_flag: amulet_placed
+
+rooms:
+  courtyard:
+    name: "Mossy Courtyard"
+    description: "Cracked flagstones surround an overgrown fountain outside Virelia Manor. A weathered archway leads north into the foyer, and a stone path winds east toward the garden."
+    dark: false
+    exits:
+      north:
+        target: foyer
+        locked: false
+      east:
+        target: garden
+        locked: false
+
+  foyer:
+    name: "Dusty Foyer"
+    description: "A grand entrance hall draped in cobwebs. Two heavy doors stand shut: an owl-carved iron door to the north and a salt-stained brass door to the west. An archway opens east to a sheltered bazaar, and the courtyard lies south."
+    dark: false
+    exits:
+      south:
+        target: courtyard
+        locked: false
+      east:
+        target: market_stall
+        locked: false
+      north:
+        target: library
+        locked: true
+        required_key: iron_key
+        unlock_flag: library_unlocked
+      west:
+        target: cellar
+        locked: true
+        required_key: brass_key
+        unlock_flag: cellar_unlocked
+
+  garden:
+    name: "Overgrown Garden"
+    description: "Tangled nightshade and silver-veined moonleaf choke the flowerbeds. A path leads west back to the courtyard, and a glass-roofed structure glints to the north."
+    dark: false
+    exits:
+      west:
+        target: courtyard
+        locked: false
+      north:
+        target: greenhouse
+        locked: false
+
+  greenhouse:
+    name: "Shattered Greenhouse"
+    description: "Broken panes of stained glass litter the dirt floor around a rotting wooden workbench. The only exit leads south to the garden."
+    dark: false
+    exits:
+      south:
+        target: garden
+        locked: false
+
+  market_stall:
+    name: "Lantern Bazaar"
+    description: "Warm amber lanterns hang above a tidy wooden cart overflowing with keys, coils of rope, and stoppered vials. Mara the Tinkerer watches you with a knowing grin. The foyer lies west."
+    dark: false
+    shopkeeper: mara
+    exits:
+      west:
+        target: foyer
+        locked: false
+
+  library:
+    name: "Arcane Library"
+    description: "Towering mahogany shelves groan under alchemical folios. A spiral iron staircase climbs up toward the observatory, and the foyer door lies south."
+    dark: false
+    exits:
+      south:
+        target: foyer
+        locked: false
+      up:
+        target: observatory
+        locked: false
+
+  cellar:
+    name: "Flooded Cellar"
+    description: "Cold water laps against mossy stone pillars. The air smells sharply of sulfur, and deep crevices hide beneath the shadows. Stairs lead east back to the foyer."
+    dark: true
+    exits:
+      east:
+        target: foyer
+        locked: false
+
+  observatory:
+    name: "Starlit Observatory"
+    description: "A domed glass ceiling opens to the night sky above a brass astrolabe and the Altar of Dawn. A spiral staircase descends down to the library."
+    dark: false
+    exits:
+      down:
+        target: library
+        locked: false
+
+shopkeepers:
+  mara:
+    name: "Mara the Tinkerer"
+    room: market_stall
+    personality: "Shrewd, cheerful, and superstitious collector of alchemical relics who respects fair coin and practical adventurers."
+    greeting: "Well met, traveler! Looking for tools to survive the manor, or selling curiosities you've scavenged?"
+    stock:
+      brass_key: 15
+      rope: 10
+      health_potion: 12
+
+items:
+  lantern:
+    name: "Brass Lantern"
+    aliases: ["brass lantern"]
+    initial_location: courtyard
+    description: "A sturdy brass lantern with a flint striker."
+    usable: true
+    consumable: false
+    sell_price: 2
+
+  old_journal:
+    name: "Alchemist's Journal"
+    aliases: ["journal", "alchemist journal"]
+    initial_location: foyer
+    description: "A leather-bound journal noting that the Sunstone Amulet must be placed upon the Altar of Dawn in the Observatory."
+    usable: true
+    consumable: false
+    sell_price: 5
+
+  silver_brooch:
+    name: "Silver Brooch"
+    aliases: ["brooch"]
+    initial_location: garden
+    description: "A tarnished silver brooch shaped like a crescent moon."
+    usable: false
+    consumable: false
+    sell_price: 15
+
+  healing_herb:
+    name: "Moonleaf Herb"
+    aliases: ["herb", "moonleaf", "moonleaf herb"]
+    initial_location: garden
+    description: "A fragrant silver-veined leaf that mends wounds (+20 health)."
+    usable: true
+    consumable: true
+    heal_amount: 20
+    sell_price: 5
+
+  iron_key:
+    name: "Iron Key"
+    aliases: ["library key"]
+    initial_location: greenhouse
+    description: "A heavy iron key stamped with an owl crest."
+    usable: true
+    consumable: false
+    is_key: true
+    unlocks_room: library
+    sell_price: 0
+
+  oil_flask:
+    name: "Lamp Oil"
+    aliases: ["oil", "flask", "lamp oil"]
+    initial_location: greenhouse
+    description: "A stoppered glass flask of refined lamp oil."
+    usable: true
+    consumable: false
+    sell_price: 8
+
+  ancient_tome:
+    name: "Star Chart Tome"
+    aliases: ["tome", "star chart tome", "book"]
+    initial_location: library
+    description: "A gilded star chart explaining how the Altar of Dawn awakens when crowned with the Sunstone Amulet."
+    usable: true
+    consumable: false
+    sell_price: 20
+
+  crystal_lens:
+    name: "Crystal Lens"
+    aliases: ["lens"]
+    initial_location: library
+    description: "A polished prism lens used for focusing starlight."
+    usable: true
+    consumable: false
+    sell_price: 15
+
+  sunstone_amulet:
+    name: "Sunstone Amulet"
+    aliases: ["amulet", "sunstone"]
+    initial_location: cellar
+    description: "A warm golden medallion pulsing with trapped sunlight."
+    usable: true
+    consumable: false
+    requires_light_to_take: true
+    sell_price: 0
+
+  brass_key:
+    name: "Brass Key"
+    aliases: ["cellar key"]
+    initial_location: shop:mara
+    description: "A salt-stained brass key that opens the manor cellar."
+    usable: true
+    consumable: false
+    is_key: true
+    unlocks_room: cellar
+    buy_price: 15
+    sell_price: 7
+
+  rope:
+    name: "Hemp Rope"
+    aliases: ["hemp rope"]
+    initial_location: shop:mara
+    description: "Thirty feet of braided hemp rope."
+    usable: true
+    consumable: false
+    buy_price: 10
+    sell_price: 5
+
+  health_potion:
+    name: "Crimson Potion"
+    aliases: ["potion", "crimson potion"]
+    initial_location: shop:mara
+    description: "A glowing crimson draught that restores vitality (+35 health)."
+    usable: true
+    consumable: true
+    heal_amount: 35
+    buy_price: 12
+    sell_price: 6
